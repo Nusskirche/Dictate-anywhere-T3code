@@ -147,6 +147,17 @@ def scenario():
         wait_done()
         check("Esc cancels", typed() == "" and not app.recording)
 
+        talk_keys(0.1)
+        time.sleep(0.3)
+        talk_keys(0.1)
+        other = []
+        overlay.root.after(0, lambda: (other.append(tk.Toplevel(overlay.root)), other[0].focus_force()))
+        wait_done()
+        check("text does not go to another window", typed() == "" and app.notice[0].startswith("The window changed"),
+              app.notice[0])
+        overlay.root.after(0, lambda: (other[0].destroy(), top.focus_force(), box.focus_force()))
+        time.sleep(0.5)
+
         special = "Één café, 3 × €5 – “ok” 😀"
         win.type_text(special, target)
         got = typed()

@@ -137,10 +137,11 @@ def draw(mode, text, width, height, scale, levels, clock):
     ink = Image.new("L", big)
     pen = ImageDraw.Draw(ink)
     text_x = None
-    if mode == "listening":
+    if mode in ("listening", "meeting"):
         dot = Image.new("L", big)
         ImageDraw.Draw(dot).ellipse((left + 12 * k, middle - 3.5 * k, left + 19 * k, middle + 3.5 * k), fill=255)
         image.paste((*RED, 255), (0, 0), down(dot))
+    if mode == "listening":
         start, span, tall = left + 27 * k, 112 * k, 22
         for i, level in enumerate(levels):
             at = i / (BARS - 1)
@@ -155,6 +156,8 @@ def draw(mode, text, width, height, scale, levels, clock):
         pen.arc((x - r, middle - r, x + r, middle + r), 0, 360, fill=60, width=round(1.8 * k))
         pen.arc((x - r, middle - r, x + r, middle + r), turn, turn + 100, fill=255, width=round(1.8 * k))
         text_x = 34
+    elif mode == "meeting":
+        text_x = 27
     elif mode == "message":
         text_x = 16
     if text_x is not None:
@@ -177,7 +180,7 @@ def natural_size(mode, text, scale):
     if mode == "listening":
         return 27 + 112 + 14, 32
     words = font(round(13 * scale)).getlength(text) / scale
-    return (34 if mode == "busy" else 16) + words + 16, 32
+    return {"busy": 34, "meeting": 27}.get(mode, 16) + words + 16, 32
 
 
 class Bubble:
@@ -194,7 +197,7 @@ class Bubble:
         self.animated = bool(moves.value)
 
     def update(self, mode, text="", rms=0.0):
-        """Call about 30 times a second. Modes: idle, listening, busy, message, or None to hide."""
+        """Call about 30 times a second. Modes: idle, listening, busy, message, meeting, or None to hide."""
         now = time.monotonic()
         if now - self.checked >= PIN_SECONDS or (mode != self.mode and mode != "idle"):
             self.checked = now
@@ -216,7 +219,7 @@ class Bubble:
             step = lambda a, b: b if abs(b - a) < 0.6 else a + (b - a) * 0.4
             self.size = (step(self.size[0], target[0]), step(self.size[1], target[1]))
         frame = (mode, text, self.size, self.place)
-        if mode in ("idle", "message") and frame == self.painted:
+        if mode in ("idle", "message", "meeting") and frame == self.painted:
             return
         self.painted = frame
         image = draw(mode, text, *self.size, scale, self.levels, now)
