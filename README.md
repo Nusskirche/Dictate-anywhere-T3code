@@ -28,3 +28,7 @@ This is a personal project and not part of T3 Code. It reads T3 Code's model and
 | `unload_after_minutes` | Frees the model's 500 MB of GPU memory after this long unused |
 
 Tests: `.venv\Scripts\python -m unittest discover tests`, and `tests\end_to_end.py <file.wav>` for the whole path.
+
+## Licence
+
+[MIT](LICENSE)
